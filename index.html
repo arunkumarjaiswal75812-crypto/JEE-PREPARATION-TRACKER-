@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JEE Syllabus Progress Tracker</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --green: #34d399;
+      --amber: #fbbf24;
+      --purple: #a78bfa;
+      --danger: #f87171;
+      --phy: #38bdf8;
+      --chem: #a78bfa;
+      --math: #34d399;
+    }
+    html:not(.dark) {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --green: #059669;
+      --amber: #d97706;
+      --purple: #7c3aed;
+      --danger: #dc2626;
+      --phy: #0284c7;
+      --chem: #7c3aed;
+      --math: #059669;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 16px 12px 64px;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
+    }
+    h1 { font-size: 1.4rem; font-weight: 800; letter-spacing: -0.02em; }
+    .subtitle { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select, input[type="search"] {
+      font-family: inherit; font-size: 0.82rem;
+      background: var(--surface); color: var(--text);
+      border: 1px solid var(--border); border-radius: 8px;
+      padding: 7px 12px; cursor: pointer;
+    }
+    button:hover { background: var(--surface-2); }
+    button.danger { color: var(--danger); border-color: rgba(248, 113, 113, 0.4); }
+    button.primary { background: var(--accent); color: #0f172a; border-color: var(--accent); font-weight: 700; }
+    html:not(.dark) button.primary { color: #ffffff; }
+    .grid-summary {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .card-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .card-value { font-size: 1.45rem; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .card-sub { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .bar-bg { width: 100%; height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; background: var(--accent); }
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      justify-content: space-between; margin-bottom: 14px;
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tab { padding: 7px 13px; border-radius: 999px; font-weight: 600; font-size: 0.8rem; }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    html:not(.dark) .tab.active { color: #fff; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    input[type="search"] { cursor: text; min-width: 170px; }
+    .toggle-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--muted); cursor: pointer; }
+    .chapter-list { display: flex; flex-direction: column; gap: 10px; }
+    .ch-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 14px;
+    }
+    .ch-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .ch-title-wrap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .badge {
+      font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.04em;
+    }
+    .badge.phy { background: rgba(56, 189, 248, 0.16); color: var(--phy); }
+    .badge.chem { background: rgba(167, 139, 250, 0.16); color: var(--chem); }
+    .badge.math { background: rgba(52, 211, 153, 0.16); color: var(--math); }
+    .ch-name { font-weight: 700; font-size: 0.95rem; }
+    .ch-stats { font-size: 0.8rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--muted); }
+    .ch-stats span { color: var(--text); }
+    .stages {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); gap: 6px;
+    }
+    .stage-btn {
+      display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+      padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); text-align: left;
+      transition: all 0.15s ease;
+    }
+    .stage-btn .st-head { display: flex; width: 100%; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 700; }
+    .stage-btn .st-val { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .stage-btn.done { background: var(--accent-soft); border-color: var(--accent); }
+    .stage-btn.done .st-val { color: var(--accent); font-weight: 700; }
+    .stage-btn.parked.done { background: rgba(251, 191, 36, 0.14); border-color: var(--amber); }
+    .stage-btn.parked.done .st-val { color: var(--amber); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      max-width: 380px; width: 100%; padding: 20px;
+    }
+    .modal h2 { font-size: 1.05rem; margin-bottom: 8px; }
+    .modal p { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .empty { text-align: center; padding: 32px; color: var(--muted); font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>JEE Syllabus Progress Tracker</h1>
+        <div class="subtitle">50 Chapters · Exact Integer-Thousandths Weightage Engine · Auto-Saved Locally</div>
+      </div>
+      <div class="header-actions">
+        <button id="themeBtn" type="button">Light Mode</button>
+        <button id="exportBtn" type="button">Export JSON</button>
+        <button id="importBtn" type="button">Import JSON</button>
+        <input id="importInput" type="file" accept="application/json" hidden />
+        <button id="resetBtn" type="button" class="danger">Reset</button>
+      </div>
+    </header>
+
+    <section class="grid-summary" id="summaryGrid"></section>
+
+    <section class="controls">
+      <div class="tabs" id="subjectTabs">
+        <button class="tab active" data-subj="ALL">All (50)</button>
+        <button class="tab" data-subj="Physics">Physics (21)</button>
+        <button class="tab" data-subj="Chemistry">Chemistry (19)</button>
+        <button class="tab" data-subj="Mathematics">Mathematics (10)</button>
+      </div>
+      <div class="filters">
+        <input id="searchInput" type="search" placeholder="Search chapter..." />
+        <select id="sortSelect">
+          <option value="default">Default Order</option>
+          <option value="weight-desc">Weightage: High → Low</option>
+          <option value="weight-asc">Weightage: Low → High</option>
+          <option value="prog-asc">Progress: Low → High</option>
+          <option value="prog-desc">Progress: High → Low</option>
+        </select>
+        <label class="toggle-label">
+          <input type="checkbox" id="hideDone" /> Hide completed
+        </label>
+      </div>
+    </section>
+
+    <main class="chapter-list" id="chapterList"></main>
+  </div>
+
+  <div class="modal-backdrop" id="resetModal">
+    <div class="modal">
+      <h2>Reset all progress?</h2>
+      <p>This will uncheck every box across all 50 chapters. Consider exporting a JSON backup first.</p>
+      <div class="modal-actions">
+        <button type="button" id="cancelReset">Cancel</button>
+        <button type="button" id="confirmReset" class="danger">Yes, Reset All</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STAGES = [
+      { key: "lec", label: "Lec", pool: "active" },
+      { key: "theory", label: "Theory Qs", pool: "active" },
+      { key: "pyq", label: "PYQs", pool: "active" },
+      { key: "recall", label: "Recall", pool: "parked" },
+      { key: "rev1", label: "Rev 1", pool: "parked" },
+      { key: "rev2", label: "Rev 2", pool: "parked" }
+    ];
+
+    // Values stored in integer thousandths of a percent (e.g., 380 = 0.380%, 100000 = 100.000%)
+    const CHAPTERS = [
+      // PHYSICS (21 Chapters | 41750 = 41.750%)
+      { id: "p1", subj: "Physics", name: "Semiconductor Electronics", v: [380, 255, 900, 380, 380, 255] },
+      { id: "p2", subj: "Physics", name: "Dual Nature of Matter & Radiation", v: [305, 205, 825, 305, 205, 205] },
+      { id: "p3", subj: "Physics", name: "Atoms", v: [290, 195, 785, 290, 195, 195] },
+      { id: "p4", subj: "Physics", name: "Nuclei", v: [280, 185, 735, 280, 185, 185] },
+      { id: "p5", subj: "Physics", name: "Mathematical Tools", v: [110, 55, 220, 55, 55, 55] },
+      { id: "p6", subj: "Physics", name: "Units & Dimensions", v: [165, 165, 740, 250, 165, 165] },
+      { id: "p7", subj: "Physics", name: "Instruments", v: [130, 65, 225, 100, 65, 65] },
+      { id: "p8", subj: "Physics", name: "Ray Optics & Optical Instruments", v: [810, 325, 975, 490, 325, 325] },
+      { id: "p9", subj: "Physics", name: "Wave Optics", v: [420, 210, 735, 315, 210, 210] },
+      { id: "p10", subj: "Physics", name: "Mechanical Properties of Solids", v: [150, 100, 400, 150, 100, 100] },
+      { id: "p11", subj: "Physics", name: "Thermal Properties of Matter", v: [220, 145, 575, 220, 145, 145] },
+      { id: "p12", subj: "Physics", name: "Kinetic Theory of Gases", v: [285, 190, 760, 285, 190, 190] },
+      { id: "p13", subj: "Physics", name: "Thermodynamics (Physics)", v: [470, 235, 825, 350, 235, 235] },
+      { id: "p14", subj: "Physics", name: "Current Electricity", v: [810, 325, 975, 490, 325, 325] },
+      { id: "p15", subj: "Physics", name: "Gravitation", v: [320, 215, 865, 320, 215, 215] },
+      { id: "p16", subj: "Physics", name: "Electric Charges & Fields", v: [635, 255, 770, 380, 255, 255] },
+      { id: "p17", subj: "Physics", name: "Electric Potential & Capacitance", v: [660, 265, 795, 400, 265, 265] },
+      { id: "p18", subj: "Physics", name: "Moving Charges & Magnetism", v: [635, 255, 770, 380, 255, 255] },
+      { id: "p19", subj: "Physics", name: "Electromagnetic Induction (EMI)", v: [340, 170, 595, 255, 170, 170] },
+      { id: "p20", subj: "Physics", name: "Alternating Current", v: [340, 225, 895, 340, 225, 225] },
+      { id: "p21", subj: "Physics", name: "Electromagnetic Waves", v: [200, 70, 410, 270, 200, 200] },
+      // CHEMISTRY (19 Chapters | 37750 = 37.750%)
+      { id: "c1", subj: "Chemistry", name: "Periodic Table", v: [230, 80, 390, 390, 230, 230] },
+      { id: "c2", subj: "Chemistry", name: "Chemical Bonding", v: [750, 300, 900, 450, 300, 300] },
+      { id: "c3", subj: "Chemistry", name: "Coordination Compounds", v: [890, 355, 1065, 530, 355, 355] },
+      { id: "c4", subj: "Chemistry", name: "d- & f-Block Elements", v: [320, 110, 540, 540, 320, 320] },
+      { id: "c5", subj: "Chemistry", name: "Salt Analysis", v: [135, 45, 180, 270, 135, 135] },
+      { id: "c6", subj: "Chemistry", name: "Mole Concept", v: [185, 185, 925, 185, 185, 185] },
+      { id: "c7", subj: "Chemistry", name: "Structure of Atom", v: [320, 215, 865, 320, 215, 215] },
+      { id: "c8", subj: "Chemistry", name: "Solutions", v: [340, 225, 895, 340, 225, 225] },
+      { id: "c9", subj: "Chemistry", name: "Chemical Kinetics", v: [350, 235, 1060, 235, 235, 235] },
+      { id: "c10", subj: "Chemistry", name: "Electrochemistry", v: [490, 245, 980, 245, 245, 245] },
+      { id: "c11", subj: "Chemistry", name: "Chemical Thermodynamics", v: [440, 220, 770, 330, 220, 220] },
+      { id: "c12", subj: "Chemistry", name: "Redox Reactions", v: [150, 100, 400, 150, 100, 100] },
+      { id: "c13", subj: "Chemistry", name: "Chemical Equilibrium", v: [230, 155, 625, 230, 155, 155] },
+      { id: "c14", subj: "Chemistry", name: "IUPAC Nomenclature", v: [180, 90, 360, 90, 90, 90] },
+      { id: "c15", subj: "Chemistry", name: "General Organic Chemistry (GOC)", v: [725, 290, 870, 435, 290, 290] },
+      { id: "c16", subj: "Chemistry", name: "Isomerism", v: [270, 135, 475, 200, 135, 135] },
+      { id: "c17", subj: "Chemistry", name: "Hydrocarbons", v: [550, 220, 660, 330, 220, 220] },
+      { id: "c18", subj: "Chemistry", name: "Biomolecules", v: [330, 110, 550, 550, 330, 330] },
+      { id: "c19", subj: "Chemistry", name: "Practical Organic Chemistry (POC)", v: [190, 60, 245, 375, 190, 190] },
+      // MATHEMATICS (10 Chapters | 20500 = 20.500%)
+      { id: "m1", subj: "Mathematics", name: "Sets & Relations", v: [155, 155, 775, 155, 155, 155] },
+      { id: "m2", subj: "Mathematics", name: "Statistics", v: [200, 200, 1000, 200, 200, 200] },
+      { id: "m3", subj: "Mathematics", name: "Vector Algebra", v: [255, 380, 1150, 255, 255, 255] },
+      { id: "m4", subj: "Mathematics", name: "3D Geometry", v: [305, 460, 1370, 305, 305, 305] },
+      { id: "m5", subj: "Mathematics", name: "Sequences & Series", v: [275, 275, 1375, 275, 275, 275] },
+      { id: "m6", subj: "Mathematics", name: "Permutations & Combinations", v: [220, 220, 575, 145, 145, 145] },
+      { id: "m7", subj: "Mathematics", name: "Binomial Theorem", v: [170, 170, 850, 170, 170, 170] },
+      { id: "m8", subj: "Mathematics", name: "Matrices", v: [200, 200, 1000, 200, 200, 200] },
+      { id: "m9", subj: "Mathematics", name: "Determinants", v: [165, 165, 825, 165, 165, 165] },
+      { id: "m10", subj: "Mathematics", name: "Probability", v: [270, 270, 720, 180, 180, 180] }
+    ];
+
+    const STORAGE_KEY = "jee_syllabus_tracker_v1";
+    const THEME_KEY = "jee_syllabus_tracker_theme";
+    let state = {};
+    let activeSubj = "ALL";
+
+    const fmt = (thousandths) => (thousandths / 1000).toFixed(3) + "%";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        state = raw ? JSON.parse(raw) : {};
+      } catch { state = {}; }
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "light") document.documentElement.classList.remove("dark");
+      updateThemeBtn();
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function updateThemeBtn() {
+      document.getElementById("themeBtn").textContent =
+        document.documentElement.classList.contains("dark") ? "Light Mode" : "Dark Mode";
+    }
+
+    function isDone(chId, stageIdx) {
+      return Boolean(state[chId] && state[chId][stageIdx]);
+    }
+
+    function toggleStage(chId, stageIdx) {
+      if (!state[chId]) state[chId] = {};
+      state[chId][stageIdx] = !state[chId][stageIdx];
+      saveState();
+      render();
+    }
+
+    function calcSummary() {
+      let total = 0, done = 0;
+      let activeTot = 0, activeDone = 0;
+      let parkedTot = 0, parkedDone = 0;
+      const bySubj = {
+        Physics: { tot: 0, done: 0, color: "var(--phy)" },
+        Chemistry: { tot: 0, done: 0, color: "var(--chem)" },
+        Mathematics: { tot: 0, done: 0, color: "var(--math)" }
+      };
+      for (const ch of CHAPTERS) {
+        for (let i = 0; i < 6; i++) {
+          const val = ch.v[i];
+          const ok = isDone(ch.id, i);
+          total += val;
+          bySubj[ch.subj].tot += val;
+          if (i < 3) activeTot += val; else parkedTot += val;
+          if (ok) {
+            done += val;
+            bySubj[ch.subj].done += val;
+            if (i < 3) activeDone += val; else parkedDone += val;
+          }
+        }
+      }
+      return { total, done, activeTot, activeDone, parkedTot, parkedDone, bySubj };
+    }
+
+    function renderSummary() {
+      const s = calcSummary();
+      const cards = [
+        { label: "Overall Progress", done: s.done, tot: s.total, color: "var(--accent)" },
+        { label: "Active Pool (Lec/Qs/PYQ)", done: s.activeDone, tot: s.activeTot, color: "var(--green)" },
+        { label: "Parked Pool (Recall/Rev)", done: s.parkedDone, tot: s.parkedTot, color: "var(--amber)" },
+        { label: "Physics (21 ch)", done: s.bySubj.Physics.done, tot: s.bySubj.Physics.tot, color: "var(--phy)" },
+        { label: "Chemistry (19 ch)", done: s.bySubj.Chemistry.done, tot: s.bySubj.Chemistry.tot, color: "var(--chem)" },
+        { label: "Mathematics (10 ch)", done: s.bySubj.Mathematics.done, tot: s.bySubj.Mathematics.tot, color: "var(--math)" }
+      ];
+      document.getElementById("summaryGrid").innerHTML = cards.map(c => {
+        const pct = c.tot ? (c.done / c.tot) * 100 : 0;
+        return `
+          <div class="card">
+            <div class="card-label">${c.label}</div>
+            <div class="card-value">${fmt(c.done)}</div>
+            <div class="card-sub">of ${fmt(c.tot)} (${pct.toFixed(1)}%)</div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${pct.toFixed(2)}%;background:${c.color}"></div></div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderChapters() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const sort = document.getElementById("sortSelect").value;
+      const hideDone = document.getElementById("hideDone").checked;
+
+      let list = CHAPTERS.map(ch => {
+        const tot = ch.v.reduce((a, b) => a + b, 0);
+        const done = ch.v.reduce((a, b, i) => a + (isDone(ch.id, i) ? b : 0), 0);
+        const pct = tot ? done / tot : 0;
+        return { ...ch, tot, done, pct };
+      });
+
+      if (activeSubj !== "ALL") list = list.filter(c => c.subj === activeSubj);
+      if (q) list = list.filter(c => c.name.toLowerCase().includes(q) || c.subj.toLowerCase().includes(q));
+      if (hideDone) list = list.filter(c => c.done < c.tot);
+
+      if (sort === "weight-desc") list.sort((a, b) => b.tot - a.tot);
+      if (sort === "weight-asc") list.sort((a, b) => a.tot - b.tot);
+      if (sort === "prog-asc") list.sort((a, b) => a.pct - b.pct);
+      if (sort === "prog-desc") list.sort((a, b) => b.pct - a.pct);
+
+      const container = document.getElementById("chapterList");
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">No matching chapters found.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(ch => {
+        const bClass = ch.subj === "Physics" ? "phy" : ch.subj === "Chemistry" ? "chem" : "math";
+        const buttons = STAGES.map((st, idx) => {
+          const done = isDone(ch.id, idx);
+          return `
+            <button type="button" class="stage-btn ${st.pool} ${done ? "done" : ""}" data-ch="${ch.id}" data-idx="${idx}">
+              <span class="st-head"><span>${st.label}</span><span>${done ? "✓" : "○"}</span></span>
+              <span class="st-val">${fmt(ch.v[idx])}</span>
+            </button>`;
+        }).join("");
+        return `
+          <div class="ch-card">
+            <div class="ch-top">
+              <div class="ch-title-wrap">
+                <span class="badge ${bClass}">${ch.subj}</span>
+                <span class="ch-name">${ch.name}</span>
+                            </div>
+              <div class="ch-stats"><span>${fmt(ch.done)}</span> / ${fmt(ch.tot)} (${(ch.pct * 100).toFixed(0)}%)</div>
+            </div>
+            <div class="stages">${buttons}</div>
+          </div>`;
+      }).join("");
+
+      container.querySelectorAll(".stage-btn").forEach(btn => {
+        btn.addEventListener("click", () => toggleStage(btn.dataset.ch, Number(btn.dataset.idx)));
+      });
+    }
+
+    function render() { renderSummary(); renderChapters(); }
+
+    document.getElementById("subjectTabs").addEventListener("click", e => {
+      if (!e.target.classList.contains("tab")) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      e.target.classList.add("active");
+      activeSubj = e.target.dataset.subj;
+      renderChapters();
+    });
+    document.getElementById("searchInput").addEventListener("input", renderChapters);
+    document.getElementById("sortSelect").addEventListener("change", renderChapters);
+    document.getElementById("hideDone").addEventListener("change", renderChapters);
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.documentElement.classList.toggle("dark");
+      localStorage.setItem(THEME_KEY, document.documentElement.classList.contains("dark") ? "dark" : "light");
+      updateThemeBtn();
+    });
+    document.getElementById("exportBtn").addEventListener("click", () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+      a.download = "jee-tracker-backup.json";
+      a.click();
+    });
+    document.getElementById("importBtn").addEventListener("click", () => document.getElementById("importInput").click());
+    document.getElementById("importInput").addEventListener("change", e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { state = JSON.parse(r.result); saveState(); render(); } catch { alert("Invalid JSON"); } };
+      r.readAsText(f); e.target.value = "";
+    });
+    const modal = document.getElementById("resetModal");
+    document.getElementById("resetBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("cancelReset").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("confirmReset").addEventListener("click", () => {
+      state = {}; saveState(); modal.classList.remove("open"); render();
+    });
+    loadState(); render();
+  </script>
+</body>
+</html>
+
+          
